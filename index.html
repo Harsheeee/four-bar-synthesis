@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4-Point Coupler Curve Synthesis</title>
+    <meta name="description" content="Interactive four-bar linkage synthesis using 4-point coupler curve method with point position reduction">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <aside id="panel">
+            <div class="panel-header">
+                <h1>Coupler Curve<br><span>Synthesis</span></h1>
+                <p class="subtitle">4-Point · Point Position Reduction</p>
+            </div>
+
+            <div class="panel-section" id="instructions-section">
+                <div class="section-title">Instructions</div>
+                <div id="status-msg" class="status-msg">
+                    <span class="dot pulse"></span>
+                    Click on the canvas to place <strong>Point C₁</strong>
+                </div>
+                <div class="point-list" id="point-list"></div>
+            </div>
+
+            <div class="panel-section" id="sliders-section" style="display:none;">
+                <div class="section-title">Free Choices</div>
+
+                <div class="slider-group">
+                    <label>H<sub>R</sub> Position (along ⊥ bisector of C₁C₃)</label>
+                    <input type="range" id="slider-hr" min="-5" max="5" step="0.01" value="1">
+                    <span class="slider-val" id="val-hr">1.00</span>
+                </div>
+
+                <div class="slider-group">
+                    <label>R — Rocker Length</label>
+                    <input type="range" id="slider-R" min="0.1" max="10" step="0.01" value="3">
+                    <span class="slider-val" id="val-R">3.00</span>
+                </div>
+
+                <div class="slider-group">
+                    <label>r — Crank Length</label>
+                    <input type="range" id="slider-r" min="0.1" max="10" step="0.01" value="2">
+                    <span class="slider-val" id="val-r">2.00</span>
+                </div>
+
+                <div class="slider-group">
+                    <label>H<sub>C</sub> Position (along ⊥ bisector of A₁A₃)</label>
+                    <input type="range" id="slider-hc" min="-5" max="5" step="0.01" value="0">
+                    <span class="slider-val" id="val-hc">0.00</span>
+                </div>
+            </div>
+
+            <div class="panel-section" id="toggles-section" style="display:none;">
+                <div class="section-title">Display</div>
+                <label class="toggle-label">
+                    <input type="checkbox" id="toggle-construction" checked>
+                    <span class="toggle-switch"></span>
+                    Show Construction
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="toggle-labels" checked>
+                    <span class="toggle-switch"></span>
+                    Show Labels
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="toggle-animate">
+                    <span class="toggle-switch"></span>
+                    Animate &amp; Trace Curve
+                </label>
+            </div>
+
+            <div class="panel-section" id="error-section" style="display:none;">
+                <div class="error-box" id="error-msg"></div>
+            </div>
+
+            <div class="panel-section">
+                <button id="btn-reset" class="btn-reset">Reset All</button>
+            </div>
+
+            <div class="panel-footer">
+                <p>Scroll to zoom · Drag to pan · Click to place points</p>
+            </div>
+        </aside>
+
+        <main id="canvas-wrap">
+            <canvas id="canvas"></canvas>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
