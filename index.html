@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4-Point Coupler Curve Synthesis</title>
+    <meta name="description" content="Interactive four-bar linkage synthesis using 4-point coupler curve method with point position reduction and Burmester analytical method">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <aside id="panel">
+            <div class="panel-header">
+                <h1>Coupler Curve<br><span>Synthesis</span></h1>
+                <p class="subtitle">4-Point · Point Position Reduction</p>
+            </div>
+
+            <!-- Animation Controls -->
+            <div class="panel-section">
+                <div class="anim-btn-row">
+                    <button id="btnPlay" class="btn-anim">Pause Rotation</button>
+                    <button id="btnClear" class="btn-anim btn-anim-secondary">Clear Trace</button>
+                </div>
+                <div class="slider-group" style="margin-top: 12px;">
+                    <label>Rotation Speed</label>
+                    <input type="range" id="sliderSpeed" min="0.01" max="0.15" step="0.01" value="0.03">
+                </div>
+            </div>
+
+            <!-- Method Toggle -->
+            <div class="panel-section">
+                <div class="section-title">Synthesis Method</div>
+                <div class="select-group">
+                    <select id="methodToggle">
+                        <option value="graphical">Graphical (Reduction)</option>
+                        <option value="analytical">Analytical (Burmester)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Analytical Controls -->
+            <div class="panel-section" id="analyticalControls" style="display: none;">
+                <div class="section-title">Burmester Rotation Angles</div>
+                <div class="slider-group">
+                    <label>φ₂ (Deg): <span id="valPhi2">15</span></label>
+                    <input type="range" id="slPhi2" min="-180" max="180" step="1" value="15">
+                </div>
+                <div class="slider-group">
+                    <label>φ₃ (Deg): <span id="valPhi3">30</span></label>
+                    <input type="range" id="slPhi3" min="-180" max="180" step="1" value="30">
+                </div>
+                <div class="slider-group">
+                    <label>φ₄ (Deg): <span id="valPhi4">45</span></label>
+                    <input type="range" id="slPhi4" min="-180" max="180" step="1" value="45">
+                </div>
+                <div class="slider-group">
+                    <label>γ<sub>L</sub> (Left Crank): <span id="valGamL">20</span></label>
+                    <input type="range" id="slGamL" min="-180" max="180" step="1" value="20">
+                </div>
+                <div class="slider-group">
+                    <label>γ<sub>R</sub> (Right Crank): <span id="valGamR">345</span></label>
+                    <input type="range" id="slGamR" min="-180" max="180" step="1" value="345">
+                </div>
+            </div>
+
+            <!-- Display Toggle -->
+            <div class="panel-section">
+                <label class="toggle-label">
+                    <input type="checkbox" id="checkConst" checked>
+                    <span class="toggle-switch"></span>
+                    Show Construction Geometry
+                </label>
+            </div>
+
+            <!-- Graphical Controls -->
+            <div class="panel-section" id="graphicalControls">
+                <div class="section-title">Graphical Parameters</div>
+                <button id="btnAutoSearch" class="btn-action btn-action-success">🔍 Auto-Find Configuration</button>
+                <div class="search-status" id="search-status"></div>
+
+                <div class="slider-group">
+                    <label>R — Const. Radius: <span id="valR">200</span></label>
+                    <input type="range" id="sliderR" min="50" max="3000" step="0.1" value="200">
+                </div>
+                <div class="slider-group">
+                    <label>r — Coupler Base: <span id="valr">223</span></label>
+                    <input type="range" id="sliderr" min="50" max="3000" step="0.1" value="223">
+                </div>
+                <div class="slider-group">
+                    <label>H<sub>R</sub> Position (Normal t): <span id="valTHR">0.80</span></label>
+                    <input type="range" id="sliderTHR" min="-5" max="5" step="0.05" value="0.8">
+                </div>
+                <div class="slider-group">
+                    <label>H<sub>C</sub> Position (Normal t): <span id="valTHC">0.20</span></label>
+                    <input type="range" id="sliderTHC" min="-5" max="5" step="0.05" value="0.2">
+                </div>
+            </div>
+
+            <!-- Error & Log -->
+            <div class="panel-section">
+                <div class="error-box" id="error-msg"></div>
+                <div class="log-box" id="log">System Ready.</div>
+            </div>
+
+            <!-- Live Coordinates -->
+            <div class="panel-section">
+                <div class="section-title">Live Coordinates</div>
+                <div class="coord-grid">
+                    <div class="coord-row"><span class="coord-label">H<sub>C</sub></span><span class="coord-val" id="cHC">—</span></div>
+                    <div class="coord-row"><span class="coord-label">H<sub>R</sub></span><span class="coord-val" id="cHR">—</span></div>
+                    <div class="coord-row"><span class="coord-label">A</span><span class="coord-val" id="cA">—</span></div>
+                    <div class="coord-row"><span class="coord-label">B</span><span class="coord-val" id="cB">—</span></div>
+                    <div class="coord-row"><span class="coord-label">C</span><span class="coord-val" id="cC">—</span></div>
+                    <div class="coord-divider"></div>
+                    <div class="coord-row"><span class="coord-label">C₁</span><span class="coord-val" id="cC1">—</span></div>
+                    <div class="coord-row"><span class="coord-label">C₂</span><span class="coord-val" id="cC2">—</span></div>
+                    <div class="coord-row"><span class="coord-label">C₃</span><span class="coord-val" id="cC3">—</span></div>
+                    <div class="coord-row"><span class="coord-label">C₄</span><span class="coord-val" id="cC4">—</span></div>
+                </div>
+            </div>
+
+            <div class="panel-footer">
+                <p>Scroll to zoom · Drag to pan · Drag points to reposition</p>
+            </div>
+        </aside>
+
+        <main id="canvas-wrap">
+            <canvas id="canvas"></canvas>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
